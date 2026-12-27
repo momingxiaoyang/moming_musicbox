@@ -328,6 +328,17 @@
               </div>
             </div>
 
+            <div class="pref-card">
+              <div class="pref-card-title">当前歌曲歌词时间轴校准</div>
+              <div class="pref-card-desc" id="pref-lyric-track-name">正在播放：未在播放（按单曲自动记忆偏移）</div>
+              <div class="pref-row" style="gap:8px">
+                <button class="btn-ghost btn-sm" id="pref-lyric-minus" title="歌词延后 0.5 秒（提前显示）">-0.5s</button>
+                <span class="pref-offset-val" id="pref-lyric-offset-val">0.0s</span>
+                <button class="btn-ghost btn-sm" id="pref-lyric-plus" title="歌词提前 0.5 秒（延后显示）">+0.5s</button>
+                <button class="btn-ghost btn-sm" id="pref-lyric-reset">重置 0.0s</button>
+              </div>
+            </div>
+
             <div class="pref-card pref-card-wide" id="pref-storage-card">
               <div class="pref-card-head">
                 <div>
@@ -440,11 +451,6 @@
     <div class="np-topbar">
       <button class="btn-glass" id="btn-close-now-playing">⌄ 收起播放页</button>
       <div class="np-badges">
-        <div class="np-lyric-offset-pill" title="微调当前歌曲歌词时间轴偏移">
-          <button class="np-offset-btn" id="np-lyric-minus" title="歌词延后 0.5s（提前显示）">-0.5s</button>
-          <span class="np-offset-val" id="np-lyric-offset-val">歌词 0.0s</span>
-          <button class="np-offset-btn" id="np-lyric-plus" title="歌词提前 0.5s（延后显示）">+0.5s</button>
-        </div>
         <button class="btn-glass btn-glass-accent active" id="btn-toggle-immersive" title="切换沉浸唱片 / 经典封面模式">✦ 沉浸模式</button>
         <button class="btn-glass" id="btn-toggle-fullscreen" title="全局全屏放大沉浸播放 (F11)">⛶ 全屏沉浸</button>
         <span class="badge badge-glass" id="np-source-badge">QQ音乐</span>

@@ -2924,35 +2924,16 @@ input[type="range"]::-webkit-slider-thumb {
   cursor: pointer;
 }
 
-.np-lyric-offset-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 6px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(12px);
-}
-.np-offset-btn {
-  border: none;
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(226, 232, 240, 0.9);
-  font-size: 11px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-.np-offset-btn:hover {
-  background: rgba(59, 130, 246, 0.45);
-  color: #fff;
-}
-.np-offset-val {
-  font-size: 11.5px;
-  color: rgba(226, 232, 240, 0.85);
-  padding: 0 4px;
-  cursor: pointer;
+.pref-offset-val {
+  min-width: 56px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #93c5fd;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.3);
   font-variant-numeric: tabular-nums;
 }
 

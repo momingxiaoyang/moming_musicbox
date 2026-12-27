@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-27 23:49
+### 本次更新
+- **歌词时间轴校准移至偏好设置，保持沉浸播放页纯净观感**（`static/index.html`、`static/style.css`、`static/app.js`）
+  - 移除沉浸播放页右上角的歌词偏移胶囊控件（`np-lyric-offset-pill`），恢复沉浸界面极简观感；
+  - 将「当前歌曲歌词时间轴校准」（`-0.5s / +0.5s / 重置 0.0s`）整合进 **偏好设置** 页面，并在切换曲目时同步更新当前曲目名称与已保存偏移值。
+
+---
+
 ## 2026-12-27 23:32
 ### 本次更新
 - **五项全面优化：单实例与系统托盘、断点续播与歌词校准、本地目录扫描、LRU 缓存淘汰与实时徽章同步、沉浸防打扰自动隐藏与模块拆分**（`app.py`、`backend/db.py`、`backend/music_service.py`、`backend/routes.py`、`static/index.html`、`static/style.css`、`static/js/effects_engine.js`、`static/app.js`）

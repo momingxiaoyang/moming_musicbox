@@ -1450,16 +1450,26 @@
   }
 
   function updateLyricOffsetDisplay() {
-    const el = $('np-lyric-offset-val');
+    const track = state.queue[state.currentIndex];
+    const nameEl = $('pref-lyric-track-name');
+    if (nameEl) {
+      nameEl.textContent = track
+        ? `当前曲目：《${track.song_name}》（按单曲自动记忆偏移）`
+        : '当前曲目：未在播放（播放歌曲后可微调该曲歌词偏移）';
+    }
+    const el = $('pref-lyric-offset-val');
     if (!el) return;
     const off = getTrackLyricOffset();
     const sign = off > 0 ? '+' : '';
-    el.textContent = `歌词 ${sign}${off.toFixed(1)}s`;
+    el.textContent = `${sign}${off.toFixed(1)}s`;
   }
 
   function adjustLyricOffset(delta) {
     const uid = state.queue[state.currentIndex]?.track_uid;
-    if (!uid) return;
+    if (!uid) {
+      toast('请先播放一首歌曲后再调整歌词偏移');
+      return;
+    }
     const next = delta === 0 ? 0 : Math.max(-15, Math.min(15, Math.round((getTrackLyricOffset() + delta) * 10) / 10));
     if (next === 0) delete lyricOffsetMap[uid];
     else lyricOffsetMap[uid] = next;
@@ -1473,9 +1483,9 @@
     syncLyricScroll(audio.currentTime || 0);
   }
 
-  $('np-lyric-minus')?.addEventListener('click', () => adjustLyricOffset(-0.5));
-  $('np-lyric-plus')?.addEventListener('click', () => adjustLyricOffset(0.5));
-  $('np-lyric-offset-val')?.addEventListener('click', () => {
+  $('pref-lyric-minus')?.addEventListener('click', () => adjustLyricOffset(-0.5));
+  $('pref-lyric-plus')?.addEventListener('click', () => adjustLyricOffset(0.5));
+  $('pref-lyric-reset')?.addEventListener('click', () => {
     adjustLyricOffset(0);
     toast('已重置本曲歌词时间偏移');
   });
@@ -3726,6 +3736,7 @@
     if ($('pref-auto-evict-cache')) {
       $('pref-auto-evict-cache').checked = state.settings.auto_evict_cache !== false;
     }
+    updateLyricOffsetDisplay();
     const stats = state.settings.cache_stats;
     if (stats) {
       if ($('pref-storage-root')) $('pref-storage-root').value = stats.storage_root || '';
