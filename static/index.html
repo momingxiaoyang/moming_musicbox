@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MusicBox · 无损桌面音乐播放器</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">MusicBox</div>
+          <div class="brand-sub">Lossless Music Player</div>
+        </div>
+      </div>
+
+      <nav class="nav-group">
+        <div class="nav-label">发现与乐库</div>
+        <button class="nav-item active" data-view="search">
+          <span class="nav-icon">⌕</span><span>搜索与下载</span>
+        </button>
+        <button class="nav-item" data-view="artists">
+          <span class="nav-icon">♫</span><span>歌手与专辑</span>
+        </button>
+        <button class="nav-item" data-view="local">
+          <span class="nav-icon">⛁</span><span>本地音乐</span>
+          <span class="nav-badge" id="local-count-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="downloads">
+          <span class="nav-icon">↓</span><span>下载任务</span>
+          <span class="nav-badge hidden" id="dl-count-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="nav-group playlists-nav">
+        <div class="nav-header-row">
+          <span class="nav-label">我的歌单</span>
+          <div style="display:flex;gap:2px">
+            <button class="icon-btn-sm" id="btn-sort-playlists" title="切换歌单排序">↕</button>
+            <button class="icon-btn-sm" id="btn-import-playlist" title="导入分享歌单">📥</button>
+            <button class="icon-btn-sm" id="btn-new-playlist" title="新建歌单">＋</button>
+          </div>
+        </div>
+        <div class="sidebar-playlists" id="sidebar-playlists"></div>
+        <div class="sidebar-collections">
+          <button class="nav-item" id="nav-my-likes">
+            <span class="nav-icon" style="color:#fb7185">♥</span><span>我的喜好</span>
+            <span class="nav-badge" id="liked-count-badge">0</span>
+          </button>
+          <button class="nav-item" data-view="favorites">
+            <span class="nav-icon">★</span><span>我的收藏歌手</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-group" style="margin-bottom:0;padding-top:10px;border-top:1px solid var(--border-subtle)">
+        <button class="nav-item" data-view="effects">
+          <span class="nav-icon">✦</span><span>沉浸视效</span>
+          <span class="nav-badge">55</span>
+        </button>
+        <button class="nav-item" data-view="preferences">
+          <span class="nav-icon">⚙</span><span>偏好设置</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Search & Source Bar -->
+      <header class="topbar">
+        <button class="btn-back-prominent hidden" id="btn-global-back" title="返回上一界面 (Esc)">
+          <span class="back-arrow">←</span>
+          <span class="back-text">返回</span>
+          <kbd class="back-kbd">Esc</kbd>
+        </button>
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input id="global-search-input" type="text" placeholder="搜索歌曲、歌手或专辑（默认 QQ音乐）..." autocomplete="off" />
+          <button class="btn-primary btn-sm" id="global-search-btn">搜索</button>
+        </div>
+        <div class="source-selector-wrap">
+          <span class="source-label">下载/搜索源:</span>
+          <div class="source-chips" id="source-chips"></div>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <div class="views-container">
+        <!-- 1. Search View -->
+        <section class="view active" id="view-search">
+          <div class="view-header">
+            <div>
+              <h2>搜索与下载</h2>
+              <p class="view-subtitle" id="search-status-text">选择音源后输入歌名或歌手，支持试听与无损下载到本地</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn-ghost btn-sm" id="btn-set-default-source" title="将当前选中的首个音源设为默认">设为默认源</button>
+            </div>
+          </div>
+          <div class="quick-tags" id="quick-search-tags">
+            <span class="tag-label">快捷探索：</span>
+            <button class="chip-btn" data-q="周杰伦 晴天">周杰伦 晴天</button>
+            <button class="chip-btn" data-q="陈奕迅 十年">陈奕迅 十年</button>
+            <button class="chip-btn" data-q="林俊杰 江南">林俊杰 江南</button>
+            <button class="chip-btn" data-q="邓紫棋 光年之外">邓紫棋 光年之外</button>
+            <button class="chip-btn" data-q="毛不易 消愁">毛不易 消愁</button>
+          </div>
+          <div id="search-results-container" class="track-list-wrap">
+            <div class="empty-state">
+              <div class="empty-icon">🎧</div>
+              <div class="empty-title">发现你想听的声音</div>
+              <div class="empty-desc">默认使用 QQ音乐，也可自由切换网易云、酷我、酷狗、咪咕等音源</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Artists & Albums View -->
+        <section class="view" id="view-artists">
+          <div class="view-header">
+            <div>
+              <h2>歌手与专辑</h2>
+              <p class="view-subtitle">输入歌手名称，查看全部专辑与曲目</p>
+            </div>
+            <div class="inline-search">
+              <input id="artist-search-input" type="text" placeholder="搜索歌手（如：周杰伦、陈奕迅）..." />
+              <button class="btn-primary btn-sm" id="artist-search-btn">查找歌手</button>
+            </div>
+          </div>
+          <div id="artist-explorer-body">
+            <div class="empty-state">
+              <div class="empty-icon">🎙</div>
+              <div class="empty-title">按歌手探索全部专辑</div>
+              <div class="empty-desc">搜索歌手后，可浏览 TA 的全部专辑、单曲，也可将 TA 添加到「我的收藏歌手」</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Favorite Artists View -->
+        <section class="view" id="view-favorites">
+          <div class="view-header">
+            <div>
+              <h2>我的收藏歌手</h2>
+              <p class="view-subtitle">收藏喜欢的歌手并自选 TA 的音乐，生成你的个人歌手专属歌单</p>
+            </div>
+            <div class="inline-search">
+              <select id="fav-artist-sort-select" class="sort-select" title="收藏歌手排序">
+                <option value="custom">自定义排序</option>
+                <option value="name_asc">歌手名 A-Z</option>
+                <option value="count_desc">歌曲数量最多</option>
+              </select>
+              <input id="fav-artist-add-input" type="text" placeholder="输入歌手名快速添加收藏歌手..." />
+              <button class="btn-primary btn-sm" id="fav-artist-add-btn">＋ 添加歌手</button>
+            </div>
+          </div>
+          <div id="favorite-artists-body"></div>
+        </section>
+
+        <!-- 4. Playlist Detail View -->
+        <section class="view" id="view-playlist">
+          <div id="playlist-detail-body"></div>
+        </section>
+
+        <!-- 5. Local Music View -->
+        <section class="view" id="view-local">
+          <div class="view-header">
+            <div>
+              <h2>本地音乐库</h2>
+              <p class="view-subtitle">已下载到本地的歌曲与嵌入歌词，支持离线无损播放</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn-primary btn-sm" id="btn-play-all-local">▶ 播放全部</button>
+              <button class="btn-ghost btn-sm" id="btn-scan-local">🔍 扫描本地</button>
+              <button class="btn-ghost btn-sm" id="btn-import-folder">📂 导入目录</button>
+              <button class="btn-ghost btn-sm" id="btn-refresh-local">↻ 刷新</button>
+            </div>
+          </div>
+          <div id="local-tracks-container" class="track-list-wrap"></div>
+        </section>
+
+        <!-- 6. Downloads View -->
+        <section class="view" id="view-downloads">
+          <div class="view-header">
+            <div>
+              <h2>下载任务</h2>
+              <p class="view-subtitle">实时查看歌曲下载进度与本地保存路径</p>
+            </div>
+            <div class="view-actions">
+              <button class="btn-ghost btn-sm" id="btn-refresh-downloads">↻ 刷新</button>
+            </div>
+          </div>
+          <div id="downloads-list-container" class="downloads-list"></div>
+        </section>
+
+        <!-- 7. Immersive Visual Effects Studio View (Dedicated Page) -->
+        <section class="view" id="view-effects">
+          <div class="view-header">
+            <div>
+              <h2>沉浸式视觉效果工坊（55 种开源视效 · 10 种背景变换）</h2>
+              <p class="view-subtitle">独立管理沉浸播放时的变化节奏、10 种动态背景演绎方式与 55 种动态前景（播放页右键亦可随时混搭切换）</p>
+            </div>
+            <div class="pref-fx-quick-btns">
+              <button class="btn-ghost btn-sm" id="pref-fx-smooth-btn">仅保留舒缓效果 (54)</button>
+              <button class="btn-ghost btn-sm" id="pref-fx-all-btn">全部启用 (55)</button>
+            </div>
+          </div>
+
+          <div class="pref-card pref-card-wide" style="margin-bottom:16px">
+            <div class="pref-card-head" style="margin-bottom:10px">
+              <div>
+                <div class="pref-card-title">沉浸效果变化策略</div>
+                <div class="pref-card-desc">选择一首歌播放过程中是否自动变化，或完全锁定为您在右键菜单保存的固定效果</div>
+              </div>
+              <div class="fx-locked-pill" id="fx-locked-pill">当前固定：深海流体空间</div>
+            </div>
+            <div class="fx-mode-selector" id="fx-mode-selector">
+              <button class="fx-mode-card active" data-mode="intra">
+                <div class="fx-mode-title">🌊 曲内自动变化</div>
+                <div class="fx-mode-desc">同一首歌播放期间每隔约 15 秒按专辑多色调占比概率自动演化过渡</div>
+              </button>
+              <button class="fx-mode-card" data-mode="inter">
+                <div class="fx-mode-title">🎵 仅曲外切换（曲内不变）</div>
+                <div class="fx-mode-desc">起播时按专辑色调比例随机选定一种特效，整首歌播放期间保持不变，下次再换</div>
+              </button>
+              <button class="fx-mode-card" data-mode="locked">
+                <div class="fx-mode-title">📌 固定单一效果（曲内曲外都不变）</div>
+                <div class="fx-mode-desc">始终使用下方锁定或播放页右键「📌 固定保存」锁定的单一沉浸效果</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="pref-card pref-card-wide" style="margin-bottom:16px">
+            <div class="pref-card-head" style="margin-bottom:10px">
+              <div>
+                <div class="pref-card-title">背景动态变换引擎（10 种背景光影画布）</div>
+                <div class="pref-card-desc">决定右侧封面与整屏环境底图如何呼吸、折射与融变，可设为「智能匹配」或自由锁定任意背景风格</div>
+              </div>
+              <div class="fx-locked-pill" id="fx-bg-pill">背景引擎：智能匹配</div>
+            </div>
+            <div class="fx-bg-grid" id="fx-bg-selector">
+              <button class="fx-bg-chip active" data-bg="auto">✨ 智能随场景</button>
+              <button class="fx-bg-chip" data-bg="breathing_silk">丝绸呼吸光瀑</button>
+              <button class="fx-bg-chip" data-bg="liquid_ripple">液态水波微澜</button>
+              <button class="fx-bg-chip" data-bg="kaleido_mirror">万花镜面折射</button>
+              <button class="fx-bg-chip" data-bg="liquid_plasma">液态融球色域</button>
+              <button class="fx-bg-chip" data-bg="film_projector">胶片暗房光晕</button>
+              <button class="fx-bg-chip" data-bg="perspective_horizon">水天镜面倒影</button>
+              <button class="fx-bg-chip" data-bg="prism_split">琉璃棱镜切面</button>
+              <button class="fx-bg-chip" data-bg="vortex_nebula">星云旋臂漫旋</button>
+              <button class="fx-bg-chip" data-bg="watercolor_bleed">水墨宣纸晕染</button>
+              <button class="fx-bg-chip" data-bg="stage_lights">剧院聚光灯束</button>
+            </div>
+          </div>
+
+          <div class="fx-filter-row" id="fx-category-tabs">
+            <button class="chip active" data-cat="all">全部 (55)</button>
+            <button class="chip" data-cat="nature">自然与东方意境</button>
+            <button class="chip" data-cat="cosmos">星空与数学几何</button>
+            <button class="chip" data-cat="light">光影与流体极光</button>
+            <button class="chip" data-cat="enabled">仅看已启用</button>
+          </div>
+          <div class="fx-pref-grid" id="pref-effects-grid"></div>
+        </section>
+
+        <!-- 8. Preferences View -->
+        <section class="view" id="view-preferences">
+          <div class="view-header">
+            <div>
+              <h2>偏好设置</h2>
+              <p class="view-subtitle">调整默认音源与搜索结果加载方式</p>
+            </div>
+          </div>
+          <div class="pref-grid" id="preferences-body">
+            <div class="pref-card">
+              <div class="pref-card-title">默认搜索与下载源</div>
+              <div class="pref-card-desc">启动播放器时默认选中的音乐源（默认：QQ音乐）</div>
+              <div class="pref-row">
+                <select id="pref-default-source" class="pref-select"></select>
+              </div>
+            </div>
+
+            <div class="pref-card">
+              <div class="pref-card-title">搜索列表触底加载</div>
+              <div class="pref-card-desc">划到搜索结果最底层时自动加载更多音乐</div>
+              <div class="pref-row">
+                <label class="pref-label">加载方式</label>
+                <select id="pref-load-more-mode" class="pref-select">
+                  <option value="auto">划到底部立即自动加载（默认）</option>
+                  <option value="manual">仅手动点击加载</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pref-card">
+              <div class="pref-card-title">在线试听音质</div>
+              <div class="pref-card-desc">极速音质文件小、秒开播放；下载到本地始终保持最高无损音质</div>
+              <div class="pref-row">
+                <label class="pref-label">播放策略</label>
+                <select id="pref-play-quality" class="pref-select">
+                  <option value="fast">极速高品（320k MP3，秒播，默认）</option>
+                  <option value="lossless">无损原盘优先（FLAC，文件较大）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pref-card">
+              <div class="pref-card-title">桌面端托盘与缓存淘汰</div>
+              <div class="pref-card-desc">控制窗口关闭行为，并在缓存超限时自动按 LRU 淘汰最久未听缓存</div>
+              <div class="pref-row" style="flex-direction:column; align-items:flex-start; gap:10px">
+                <label class="pref-check-label">
+                  <input type="checkbox" id="pref-minimize-to-tray" checked />
+                  <span>关闭主窗口时最小化到系统托盘继续播放</span>
+                </label>
+                <label class="pref-check-label">
+                  <input type="checkbox" id="pref-auto-evict-cache" checked />
+                  <span>缓存超出上限时自动清理最久未听文件（LRU）</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="pref-card pref-card-wide" id="pref-storage-card">
+              <div class="pref-card-head">
+                <div>
+                  <div class="pref-card-title">存储位置与播放缓存管理</div>
+                  <div class="pref-card-desc">选定根目录后将自动在其中建立「cache（缓存）」与「downloads（下载）」子目录；完整听完的歌曲自动进入缓存，下载时直接从缓存移入下载目录</div>
+                </div>
+                <button class="btn-ghost btn-sm" id="btn-clear-cache">🗑 清空缓存</button>
+              </div>
+
+              <div class="cache-warning-banner hidden" id="pref-cache-warning">
+                ⚠ 当前缓存占用已超过设定的上限，请调高缓存上限或清理缓存文件！
+              </div>
+
+              <div class="pref-storage-grid">
+                <div>
+                  <div class="pref-label" style="margin-bottom:6px">存储根目录（自动包含缓存与下载子目录）</div>
+                  <div class="pref-path-row">
+                    <input type="text" id="pref-storage-root" class="pref-path-input" placeholder="输入或选择自定义存储文件夹路径..." />
+                    <button class="btn-ghost btn-sm" id="btn-pick-storage-root">📂 选择文件夹</button>
+                    <button class="btn-primary btn-sm" id="btn-save-storage-root">应用路径</button>
+                  </div>
+                  <div class="pref-subpaths">
+                    <div id="pref-cache-dir-text">缓存文件夹：--</div>
+                    <div id="pref-download-dir-text">下载文件夹：--</div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="pref-label" style="margin-bottom:6px">缓存空间上限（默认 10 GB）</div>
+                  <div class="pref-path-row">
+                    <input type="number" id="pref-cache-limit-gb" class="pref-path-input" style="max-width:110px" min="0.1" max="2000" step="0.5" value="10" />
+                    <span class="pref-label">GB</span>
+                    <button class="btn-primary btn-sm" id="btn-save-cache-limit">保存上限</button>
+                    <div class="pref-limit-presets">
+                      <button class="chip cache-preset-btn" data-gb="2">2G</button>
+                      <button class="chip cache-preset-btn" data-gb="5">5G</button>
+                      <button class="chip cache-preset-btn" data-gb="10">10G</button>
+                      <button class="chip cache-preset-btn" data-gb="20">20G</button>
+                      <button class="chip cache-preset-btn" data-gb="50">50G</button>
+                    </div>
+                  </div>
+                  <div class="cache-usage-box">
+                    <div class="cache-usage-meta" id="pref-cache-usage-text">缓存已用 0 MB / 10 GB（0 首缓存歌曲）</div>
+                    <div class="cache-bar-bg"><div class="cache-bar-fill" id="pref-cache-bar-fill" style="width:0%"></div></div>
+                    <div class="cache-usage-meta download-usage-meta" id="pref-download-usage-text">下载目录已用 0 MB（0 首已下载歌曲）</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Persistent Player Bar -->
+  <footer class="player-bar">
+    <div class="player-track-info" id="player-open-now-playing" title="点击进入沉浸歌词播放页">
+      <div class="player-cover-wrap">
+        <img id="mini-cover" src="" alt="" class="hidden" />
+        <div id="mini-cover-placeholder" class="cover-placeholder">♫</div>
+        <div class="cover-expand-hint">⤢</div>
+      </div>
+      <div class="player-meta">
+        <div class="player-title" id="mini-title">未在播放</div>
+        <div class="player-artist" id="mini-artist">选择一首歌曲开始聆听</div>
+      </div>
+    </div>
+
+    <div class="player-center">
+      <div class="player-controls">
+        <button class="ctrl-btn" id="btn-play-mode" title="播放模式：顺序循环">↻</button>
+        <button class="ctrl-btn" id="btn-prev" title="上一曲">⏮</button>
+        <button class="ctrl-btn ctrl-play" id="btn-play-pause" title="播放 / 暂停">▶</button>
+        <button class="ctrl-btn" id="btn-next" title="下一曲">⏭</button>
+        <button class="ctrl-btn" id="btn-now-playing-toggle" title="打开精美歌词播放页">词</button>
+      </div>
+      <div class="player-progress-row">
+        <span class="time-text" id="time-current">00:00</span>
+        <input type="range" id="seek-slider" min="0" max="100" value="0" step="0.1" />
+        <span class="time-text" id="time-total">00:00</span>
+      </div>
+    </div>
+
+    <div class="player-right">
+      <button class="ctrl-btn" id="btn-mini-add-playlist" title="加入歌单">＋</button>
+      <button class="ctrl-btn" id="btn-mini-download" title="下载当前歌曲">↓</button>
+      <div class="volume-wrap">
+        <span class="vol-icon" id="btn-mute">🔊</span>
+        <input type="range" id="volume-slider" min="0" max="1" step="0.02" value="0.85" />
+      </div>
+      <button class="ctrl-btn" id="btn-queue-toggle" title="播放队列">☰</button>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Exquisite Now Playing + Immersive Vinyl / Lyrics Page -->
+  <div class="now-playing-overlay immersive-mode" id="now-playing-overlay" data-imm-theme="curl_flow">
+    <div class="np-backdrop" id="np-backdrop"></div>
+    <div class="np-ambient-mesh" aria-hidden="true">
+      <span class="mesh-orb mesh-orb-1"></span>
+      <span class="mesh-orb mesh-orb-2"></span>
+      <span class="mesh-orb mesh-orb-3"></span>
+    </div>
+    <div class="np-immersive-visual" id="np-immersive-visual">
+      <canvas id="np-art-canvas"></canvas>
+      <div class="np-immersive-vignette"></div>
+    </div>
+    <div class="np-scrim"></div>
+
+    <div class="np-topbar">
+      <button class="btn-glass" id="btn-close-now-playing">⌄ 收起播放页</button>
+      <div class="np-badges">
+        <div class="np-lyric-offset-pill" title="微调当前歌曲歌词时间轴偏移">
+          <button class="np-offset-btn" id="np-lyric-minus" title="歌词延后 0.5s（提前显示）">-0.5s</button>
+          <span class="np-offset-val" id="np-lyric-offset-val">歌词 0.0s</span>
+          <button class="np-offset-btn" id="np-lyric-plus" title="歌词提前 0.5s（延后显示）">+0.5s</button>
+        </div>
+        <button class="btn-glass btn-glass-accent active" id="btn-toggle-immersive" title="切换沉浸唱片 / 经典封面模式">✦ 沉浸模式</button>
+        <button class="btn-glass" id="btn-toggle-fullscreen" title="全局全屏放大沉浸播放 (F11)">⛶ 全屏沉浸</button>
+        <span class="badge badge-glass" id="np-source-badge">QQ音乐</span>
+        <span class="badge badge-lossless hidden" id="np-quality-badge">FLAC</span>
+      </div>
+    </div>
+
+    <div class="np-stage">
+      <div class="np-left">
+        <div class="np-vinyl-turntable" id="np-vinyl-turntable">
+          <div class="np-vinyl-aura"></div>
+          <div class="np-vinyl-disc" id="np-vinyl-disc">
+            <div class="np-vinyl-grooves"></div>
+            <div class="np-vinyl-shine"></div>
+            <div class="np-vinyl-label">
+              <img id="np-vinyl-cover" src="" alt="" class="hidden" />
+              <div id="np-vinyl-placeholder" class="np-vinyl-placeholder">♫</div>
+            </div>
+            <div class="np-vinyl-spindle"></div>
+          </div>
+          <div class="np-tonearm">
+            <div class="np-tonearm-pivot"></div>
+            <div class="np-tonearm-arm"></div>
+            <div class="np-tonearm-head"></div>
+          </div>
+        </div>
+        <div class="np-cover-card">
+          <img id="np-cover" src="" alt="" class="hidden" />
+          <div id="np-cover-placeholder" class="np-cover-placeholder">♫</div>
+        </div>
+        <div class="np-track-info">
+          <h1 id="np-title">未在播放</h1>
+          <div class="np-sub-links">
+            <button class="link-pill" id="np-artist-link">未知艺人</button>
+            <span class="dot-sep">·</span>
+            <button class="link-pill" id="np-album-link">未知专辑</button>
+          </div>
+        </div>
+        <div class="np-quick-actions">
+          <button class="btn-glass btn-sm" id="np-btn-add-playlist">＋ 收藏到歌单</button>
+          <button class="btn-glass btn-sm" id="np-btn-fav-artist">★ 收藏歌手</button>
+          <button class="btn-glass btn-sm" id="np-btn-download">↓ 下载本地</button>
+        </div>
+        <div class="np-controls-box">
+          <div class="np-progress-row">
+            <span class="time-text" id="np-time-current">00:00</span>
+            <input type="range" id="np-seek-slider" min="0" max="100" value="0" step="0.1" />
+            <span class="time-text" id="np-time-total">00:00</span>
+          </div>
+          <div class="np-transport">
+            <button class="ctrl-btn" id="np-btn-mode" title="切换播放模式">↻</button>
+            <button class="ctrl-btn ctrl-lg" id="np-btn-prev" title="上一曲">⏮</button>
+            <button class="ctrl-btn ctrl-play ctrl-play-lg" id="np-btn-play-pause" title="播放 / 暂停">▶</button>
+            <button class="ctrl-btn ctrl-lg" id="np-btn-next" title="下一曲">⏭</button>
+            <button class="ctrl-btn" id="np-btn-queue" title="播放队列">☰</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="np-right">
+        <div class="lyrics-viewport" id="lyrics-viewport">
+          <div class="lyrics-list" id="lyrics-list">
+            <div class="lyric-empty">选择一首歌曲开始聆听</div>
+          </div>
+        </div>
+      </div>
+      <div class="np-visual-spacer" aria-hidden="true"></div>
+    </div>
+
+    <canvas class="np-bottom-spectrum" id="np-bottom-spectrum"></canvas>
+
+    <div class="np-fx-menu hidden" id="np-fx-menu">
+      <div class="np-fx-menu-header">
+        <div class="np-fx-menu-title">沉浸色调分布与场景切换</div>
+        <div class="np-fx-tones" id="np-fx-tones"></div>
+        <div class="np-fx-algo-cur" id="np-fx-algo">当前：深海流体空间</div>
+      </div>
+      <div class="np-fx-menu-actions">
+        <button class="btn-glass btn-xs" id="np-fx-reroll">🎲 重抽</button>
+        <button class="btn-glass btn-xs" id="np-fx-next">↻ 下一个</button>
+        <button class="btn-glass btn-xs btn-glass-accent" id="np-fx-save-lock" title="保存当前选好的沉浸效果，曲内曲外固定不变">📌 固定保存</button>
+        <button class="btn-glass btn-xs" id="np-fx-open-prefs">✦ 视效页</button>
+      </div>
+      <div class="np-fx-menu-modes" id="np-fx-menu-modes">
+        <button class="fx-mode-pill" data-mode="intra">曲内变化</button>
+        <button class="fx-mode-pill" data-mode="inter">仅曲外换</button>
+        <button class="fx-mode-pill" data-mode="locked">固定不变</button>
+      </div>
+      <div class="np-fx-bg-row">
+        <span class="np-fx-bg-label">背景变化:</span>
+        <select class="np-fx-bg-select" id="np-fx-bg-select">
+          <option value="auto">✨ 智能随场景</option>
+          <option value="breathing_silk">丝绸呼吸光瀑</option>
+          <option value="liquid_ripple">液态水波微澜</option>
+          <option value="kaleido_mirror">万花镜面折射</option>
+          <option value="liquid_plasma">液态融球色域</option>
+          <option value="film_projector">胶片暗房光晕</option>
+          <option value="perspective_horizon">水天镜面倒影</option>
+          <option value="prism_split">琉璃棱镜切面</option>
+          <option value="vortex_nebula">星云旋臂漫旋</option>
+          <option value="watercolor_bleed">水墨宣纸晕染</option>
+          <option value="stage_lights">剧院聚光灯束</option>
+        </select>
+      </div>
+      <div class="np-fx-menu-list" id="np-fx-menu-list"></div>
+    </div>
+  </div>
+
+  <!-- Play Queue Drawer -->
+  <aside class="queue-drawer" id="queue-drawer">
+    <div class="queue-header">
+      <div>
+        <h3>播放队列</h3>
+        <span class="queue-count" id="queue-count">0 首歌曲</span>
+      </div>
+      <div class="queue-actions">
+        <button class="btn-ghost btn-xs" id="btn-clear-queue">清空</button>
+        <button class="icon-btn-sm" id="btn-close-queue">✕</button>
+      </div>
+    </div>
+    <div class="queue-list" id="queue-list"></div>
+  </aside>
+
+  <!-- Generic Modal -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">标题</h3>
+        <button class="icon-btn-sm" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <audio id="audio-player" preload="auto"></audio>
+  <script src="/static/js/effects_engine.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

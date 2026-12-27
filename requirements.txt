@@ -1,0 +1,5 @@
+Flask>=3.0.0
+pywebview>=6.0.0
+requests>=2.31.0
+mutagen>=1.47.0
+musicdl>=2.14.0
